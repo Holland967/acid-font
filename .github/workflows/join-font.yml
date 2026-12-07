@@ -1,0 +1,31 @@
+name: join-font
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  join:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Join split parts into a single TTF
+        run: |
+          cat SarasaTermSCNerd-Regular.ttf.part1 SarasaTermSCNerd-Regular.ttf.part2 > SarasaTermSCNerd-Regular.ttf
+          ls -l SarasaTermSCNerd-Regular.ttf
+          md5sum SarasaTermSCNerd-Regular.ttf
+      - name: Commit joined font
+        run: |
+          git config user.name "font-bot"
+          git config user.email "font-bot@users.noreply.github.com"
+          git add SarasaTermSCNerd-Regular.ttf
+          if git diff --cached --quiet; then
+            echo "no changes"
+          else
+            git commit -m "Add joined full font (28.3MB, from split parts)"
+            git push
+          fi
